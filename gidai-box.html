@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>議題ボックス｜関工務所</title>
+<style>
+:root{--cream:#F6F1E8;--paper:#FFFDF9;--wood:#AD8A5C;--wood-d:#8C6D44;--wood-l:#EFE6D8;--char:#232323;--line:#E2D7C6;--muted:#7A7064;--red:#B5483B;--red-l:#F7E3DF;--green:#4E7D5B;--green-l:#E3EFE5;--blue:#4A6A8A;--blue-l:#E2EAF2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--char);font-family:"游ゴシック体",YuGothic,"游ゴシック","Yu Gothic","Hiragino Sans",sans-serif;font-weight:500;font-size:15px;line-height:1.6}
+body.busy{cursor:progress}
+body.busy .btn{pointer-events:none;opacity:.6}
+a{color:var(--wood-d)}
+.top{background:var(--char);color:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand .logo{font-size:19px;font-weight:700;letter-spacing:.08em}
+.brand .sub{font-size:12px;color:#CDBFA8;margin-left:12px}
+.user{display:flex;align-items:center;gap:8px;font-size:13px}
+.user em{font-style:normal;background:var(--wood);color:#fff;border-radius:3px;padding:1px 6px;font-size:11px;margin-left:4px}
+.user .btn.ghost{color:#fff;border-color:#555}
+main{max-width:1040px;margin:0 auto;padding:18px 16px 80px}
+h2{font-size:17px;margin:0 0 12px;display:flex;align-items:center;gap:10px}
+.num{font-family:Georgia,serif;color:var(--wood);font-size:22px;font-weight:700;letter-spacing:.02em}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:18px}
+.muted{color:var(--muted);font-size:13px}
+.btn{border:1px solid var(--wood);background:var(--paper);color:var(--wood-d);border-radius:6px;padding:7px 14px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--wood-l)}
+.btn.pri{background:var(--wood);color:#fff}
+.btn.pri:hover{background:var(--wood-d)}
+.btn.dark{background:var(--char);border-color:var(--char);color:#fff}
+.btn.ok{background:var(--green-l);border-color:var(--green);color:var(--green)}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--muted)}
+.btn.danger{border-color:var(--red);color:var(--red);background:var(--paper)}
+.btn.sm{padding:3px 10px;font-size:12.5px}
+input,select,textarea{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:6px;padding:7px 9px;background:#fff;color:var(--char);width:100%}
+textarea{min-height:70px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--wood-l);border-color:var(--wood)}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:10px}
+label>input,label>select,label>textarea{margin-top:3px;color:var(--char)}
+label.chk{display:flex;align-items:center;gap:6px}
+label.chk input{width:auto;margin:0}
+.req{color:var(--red)}
+.err{color:var(--red);font-size:13px;min-height:1em}
+.hidden{display:none!important}
+/* ログイン */
+.login{max-width:380px;margin:40px auto}
+/* タブ */
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--wood);margin-bottom:16px;overflow-x:auto}
+.tab{border:none;background:transparent;padding:9px 14px;font:inherit;font-size:14px;color:var(--muted);cursor:pointer;border-radius:6px 6px 0 0;white-space:nowrap}
+.tab b{font-family:Georgia,serif;color:var(--wood);margin-right:5px}
+.tab.on{background:var(--wood);color:#fff}
+.tab.on b{color:#fff}
+/* 会議バー */
+.mbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.mbar select{width:auto;min-width:260px;font-weight:700}
+.mhead{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:flex-start;margin-bottom:14px}
+.mtitle{font-size:20px;font-weight:700}
+.mtitle small{font-size:13px;color:var(--muted);font-weight:500;margin-left:8px}
+.dl{display:inline-block;font-size:13px;background:var(--blue-l);color:var(--blue);border-radius:4px;padding:2px 8px;margin-top:4px}
+.dl.over{background:#eee;color:var(--muted)}
+.dl.soon{background:var(--red-l);color:var(--red)}
+.stats{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.stats b{font-size:18px;color:var(--char);margin:0 2px}
+.stats .warn b{color:var(--red)}
+.tbar{height:8px;background:var(--wood-l);border-radius:4px;overflow:hidden;margin-top:6px;width:220px}
+.tbar i{display:block;height:100%;background:var(--wood)}
+.tbar.over i{background:var(--red)}
+.tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:var(--paper);border-radius:14px;padding:3px 12px;font-size:12.5px;cursor:pointer;color:var(--muted)}
+.chip.on{background:var(--char);color:#fff;border-color:var(--char)}
+.sp{flex:1}
+/* 議題カード */
+.ag{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--wood);border-radius:8px;padding:14px 16px;margin-bottom:10px}
+.ag.dim{opacity:.55}
+.ag.unread{border-left-color:var(--red)}
+.ag-h{display:flex;gap:12px;align-items:flex-start}
+.no{font-family:Georgia,serif;font-size:22px;font-weight:700;color:var(--wood);min-width:28px;line-height:1.2}
+.ag-t{flex:1;min-width:0}
+.ag-t h3{margin:2px 0 2px;font-size:16.5px;word-break:break-word}
+.tags{display:flex;gap:5px;flex-wrap:wrap}
+.tags span{font-size:11.5px;border-radius:3px;padding:0 7px;line-height:20px}
+.k0{background:var(--blue-l);color:var(--blue)}
+.k1{background:#F3EAD9;color:#8A6420}
+.k2{background:var(--red-l);color:var(--red)}
+.p-高{border:1px solid var(--red);color:var(--red)}
+.p-中{border:1px solid var(--line);color:var(--muted)}
+.p-低{border:1px solid var(--line);color:#aaa}
+.mins{background:#eee;color:#555}
+.late{background:#555;color:#fff}
+.st{background:var(--char);color:#fff}
+.st-決定{background:var(--green)}
+.st-持ち越し{background:#B07A1F}
+.meta{font-size:12px;color:var(--muted)}
+.ord{display:flex;flex-direction:column;gap:2px}
+.ord .btn{padding:0 7px;line-height:18px}
+.goal{background:var(--wood-l);border-radius:6px;padding:7px 10px;margin:10px 0 0;font-size:14px}
+.goal b{display:block;font-size:11.5px;color:var(--wood-d)}
+.detail{margin-top:8px;font-size:14px;white-space:pre-wrap;word-break:break-word}
+.links{margin-top:6px;font-size:13px;word-break:break-all}
+.ag-f{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.readst{font-size:12.5px;color:var(--muted)}
+.readst small{color:var(--red);margin-left:4px}
+.readst.all{color:var(--green)}
+.cms{margin-top:10px;background:#FAF6EF;border-radius:6px;padding:10px}
+.cm{font-size:13.5px;padding:5px 0;border-bottom:1px solid var(--line);white-space:pre-wrap;word-break:break-word}
+.cm:last-of-type{border-bottom:none}
+.cm .who{font-weight:700;margin-right:6px}
+.cm .at{font-size:11px;color:var(--muted);margin-left:6px}
+.cm .x{border:none;background:none;color:var(--muted);cursor:pointer;font-size:11px}
+.cmin{display:flex;gap:6px;margin-top:8px}
+.cmin textarea{min-height:38px}
+.result{margin-top:10px;border:1px solid var(--green);background:var(--green-l);border-radius:6px;padding:7px 10px;font-size:14px;white-space:pre-wrap}
+.result b{font-size:11.5px;color:var(--green);display:block}
+.empty{text-align:center;padding:36px 10px;color:var(--muted);background:var(--paper);border:1px dashed var(--line);border-radius:8px}
+/* 議事録 */
+.mrow{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:10px}
+.mrow h4{margin:0 0 8px;font-size:15px}
+.grid{display:grid;grid-template-columns:140px 1fr 140px;gap:10px}
+.grid label{margin:0}
+/* 宿題・検索 */
+table.tb{width:100%;border-collapse:collapse;background:var(--paper);font-size:13.5px}
+.tb th{background:var(--wood-l);text-align:left;padding:7px 8px;font-size:12.5px;color:var(--wood-d);white-space:nowrap}
+.tb td{border-bottom:1px solid var(--line);padding:7px 8px;vertical-align:top}
+.tb tr.over td.due{color:var(--red);font-weight:700}
+.tb tr.done td{color:#aaa}
+.tb tr.done td .ttl{text-decoration:line-through}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+.hit{cursor:pointer}
+.hit:hover td{background:#FAF6EF}
+/* モーダル */
+.modal{position:fixed;inset:0;background:rgba(35,35,35,.45);display:flex;align-items:flex-start;justify-content:center;padding:30px 12px;overflow-y:auto;z-index:50}
+.mbox{background:var(--paper);border-radius:10px;padding:20px 22px;width:100%;max-width:620px}
+.mbox h2{border-bottom:1px solid var(--line);padding-bottom:10px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.radios{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.radios label{margin:0;border:1px solid var(--line);border-radius:6px;padding:5px 12px;cursor:pointer;color:var(--char);display:flex;align-items:center;gap:5px;background:#fff}
+.radios input{width:auto;margin:0}
+.radios label:has(input:checked){border-color:var(--wood);background:var(--wood-l)}
+.mfoot{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.mfoot .left{margin-right:auto}
+.hint{font-size:12px;color:var(--muted);margin:-6px 0 10px}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(30px);background:var(--char);color:#fff;padding:10px 18px;border-radius:6px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:99;max-width:90vw}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.toast.err{background:var(--red)}
+.fab{position:fixed;right:18px;bottom:18px;z-index:20;box-shadow:0 4px 12px rgba(0,0,0,.2);padding:12px 20px;font-size:15px;border-radius:30px}
+#print{display:none}
+@media (max-width:640px){
+  .brand .sub{display:none}
+  .grid,.row2{grid-template-columns:1fr}
+  .mbar select{min-width:0;width:100%}
+  .tbar{width:160px}
+}
+@media print{
+  body{background:#fff}
+  body>*:not(#print){display:none!important}
+  #print{display:block;font-size:12pt;color:#000}
+  #print h1{font-size:16pt;margin:0 0 4px}
+  #print .pm{font-size:10.5pt;margin-bottom:10px}
+  #print table{width:100%;border-collapse:collapse}
+  #print th,#print td{border:1px solid #888;padding:5px 6px;vertical-align:top;font-size:10.5pt}
+  #print th{background:#eee}
+  #print .memo{height:60px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">議題ボックス</span><span class="sub">会議の前に議題を出し合い、確認してから臨む</span></div>
+  <div class="user" id="userBox"></div>
+</header>
+<main id="app"></main>
+<div id="modal" class="modal hidden"><div class="mbox" id="mbox"></div></div>
+<div id="toast" class="toast"></div>
+<div id="print"></div>
+
+<script>
+/* ▼ GASウェブアプリのURL(…/exec)をここに貼り付け。空のままならログイン画面で入力できます */
+const API_URL = 'https://script.google.com/macros/s/AKfycbyOaIaI4-OZIy7ERlJLiqivOw48G9iZW-YwKS_Eij69Za0Lo5jrisw1xJXBTRRMzB_s/exec';
+
+const KINDS = ['報告・共有', '相談', '決めたい'];
+const PRI = ['高', '中', '低'];
+const STATUSES = ['提出', '決定', '持ち越し', '保留', '取り下げ'];
+const WD = '日月火水木金土';
+
+const LS = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} },
+};
+let API = API_URL || LS.get('gb_api') || '';
+let auth = null;
+try { auth = JSON.parse(LS.get('gb_auth') || 'null'); } catch (e) {}
+let me = null, D = null, view = 'agenda', selMeeting = null, filter = 'all', todoFilter = 'mine', searchQ = '';
+let busy = false, lastLoad = 0;
+const openCm = new Set();
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const isAdmin = () => !!me && me.role === '管理者';
+const pad = n => String(n).padStart(2, '0');
+
+function pd(s) {
+  const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/);
+  return m ? new Date(+m[1], m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)) : null;
+}
+function fd(s, y) { const d = pd(s); return d ? (y ? d.getFullYear() + '/' : '') + (d.getMonth() + 1) + '/' + d.getDate() + '(' + WD[d.getDay()] + ')' : ''; }
+function fdt(s) { const d = pd(s); return d ? fd(s) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) : ''; }
+function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+const today = () => ymd(new Date());
+function links(t) {
+  return String(t || '').split(/\s+/).filter(Boolean).map(u =>
+    /^https?:\/\//i.test(u) ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.length > 60 ? u.slice(0, 57) + '…' : u)}</a>` : esc(u)
+  ).join('<br>');
+}
+function toast(msg, err) {
+  const t = $('#toast'); t.textContent = msg; t.className = 'toast show' + (err ? ' err' : '');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.className = 'toast', err ? 4200 : 2400);
+}
+
+/* ---------- 通信 ---------- */
+async function api(action, data) {
+  if (busy) return null;
+  busy = true; document.body.classList.add('busy');
+  try {
+    const res = await fetch(API, { method: 'POST', body: JSON.stringify({ action, data: data || {}, name: auth.name, pin: auth.pin }) });
+    let j;
+    try { j = await res.json(); } catch (e) { throw new Error('接続先から正しい応答がありません(URL・デプロイ設定を確認してください)'); }
+    if (!j.ok) throw new Error(j.error || 'エラーが発生しました');
+    me = j.me; D = j.data; lastLoad = Date.now();
+    return j;
+  } finally { busy = false; document.body.classList.remove('busy'); }
+}
+async function run(action, data, okMsg) {
+  try {
+    const r = await api(action, data);
+    if (!r) return false;
+    if (okMsg) toast(okMsg);
+    render();
+    return true;
+  } catch (e) { toast(e.message, true); return false; }
+}
+
+/* ---------- データ参照 ---------- */
+const meetingById = id => D.meetings.find(m => m.id === id);
+const activeNames = () => D.members.filter(m => m.active !== '無効').map(m => m.name);
+const readers = id => D.reads.filter(r => r.agendaId === id).map(r => r.name);
+const commentsOf = id => D.comments.filter(c => c.agendaId === id).sort((a, b) => a.at.localeCompare(b.at));
+const mKey = m => (m.date || '') + (m.start || '');
+function agendasOf(mid) {
+  return D.agendas.filter(a => (a.meetingId || '') === mid)
+    .sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0) || a.created.localeCompare(b.created));
+}
+function upcoming() { const t = today(); return D.meetings.filter(m => m.date >= t).sort((a, b) => mKey(a).localeCompare(mKey(b))); }
+function defaultMeeting() {
+  const up = upcoming();
+  if (up.length) return up[0].id;
+  const all = [...D.meetings].sort((a, b) => mKey(b).localeCompare(mKey(a)));
+  return all.length ? all[0].id : '';
+}
+function meetingLabel(m) { return `${fd(m.date, true)}${m.start ? ' ' + m.start : ''}　${m.title || '会議'}`; }
+function readInfo(a) {
+  const rd = readers(a.id);
+  const targets = activeNames().filter(n => n !== a.proposer);
+  const done = targets.filter(n => rd.includes(n));
+  return { targets, done, notYet: targets.filter(n => !rd.includes(n)), mine: a.proposer === me.name || rd.includes(me.name) };
+}
+
+/* ---------- ログイン ---------- */
+function renderLogin(err) {
+  $('#userBox').innerHTML = '';
+  $('#app').innerHTML = `<section class="login card">
+    <h2><span class="num">01</span>ログイン</h2>
+    <p class="muted">登録されたメンバーだけが閲覧・投稿できます。</p>
+    ${API_URL ? '' : `<label>接続先URL(管理者から案内されたもの)<input id="lgApi" value="${esc(API)}" placeholder="https://script.google.com/macros/s/…/exec"></label>`}
+    <label>名前<input id="lgName" value="${esc(auth ? auth.name : '')}" autocomplete="username"></label>
+    <label>PIN(数字)<input id="lgPin" type="password" inputmode="numeric" autocomplete="current-password"></label>
+    <label class="chk"><input type="checkbox" id="lgKeep" checked>この端末ではログインしたままにする</label>
+    <button class="btn pri" id="lgBtn" style="width:100%">ログイン</button>
+    <p class="err" id="lgErr">${esc(err || '')}</p>
+  </section>`;
+  const go = async () => {
+    if (!API_URL) { API = $('#lgApi').value.trim(); }
+    const name = $('#lgName').value.trim(), pin = $('#lgPin').value.trim();
+    if (!API) { $('#lgErr').textContent = '接続先URLを入力してください'; return; }
+    if (!name || !pin) { $('#lgErr').textContent = '名前とPINを入力してください'; return; }
+    auth = { name, pin };
+    try {
+      const r = await api('load');
+      if (!r) return;
+      if (!API_URL) LS.set('gb_api', API);
+      if ($('#lgKeep').checked) LS.set('gb_auth', JSON.stringify(auth)); else LS.del('gb_auth');
+      selMeeting = null; render();
+    } catch (e) { me = null; $('#lgErr').textContent = e.message; }
+  };
+  $('#lgBtn').onclick = go;
+  $('#lgPin').onkeydown = e => { if (e.key === 'Enter') go(); };
+  (auth && auth.name ? $('#lgPin') : $('#lgName')).focus();
+}
+function logout() { LS.del('gb_auth'); auth = null; me = null; D = null; renderLogin(); }
+
+/* ---------- 画面全体 ---------- */
+function render() {
+  if (!me) { renderLogin(); return; }
+  if (selMeeting === null || (selMeeting && !meetingById(selMeeting))) selMeeting = defaultMeeting();
+  $('#userBox').innerHTML = `<span>${esc(me.name)}${isAdmin() ? '<em>管理者</em>' : ''}</span>
+    <button class="btn sm ghost" data-act="reload">更新</button>
+    <button class="btn sm ghost" data-act="pin">PIN変更</button>
+    <button class="btn sm ghost" data-act="logout">ログアウト</button>`;
+  const tabs = [['agenda', '01', '議題・事前確認'], ['minutes', '02', '議事録・結果'], ['todo', '03', '宿題'], ['search', '04', '過去の議題']];
+  if (isAdmin()) tabs.push(['members', '05', 'メンバー']);
+  const todoOpen = D.agendas.filter(a => a.owner && !a.done && splitNames(a.owner).includes(me.name)).length;
+  let h = `<nav class="tabs">${tabs.map(t => `<button class="tab ${view === t[0] ? 'on' : ''}" data-act="view" data-v="${t[0]}"><b>${t[1]}</b>${t[2]}${t[0] === 'todo' && todoOpen ? ` (${todoOpen})` : ''}</button>`).join('')}</nav>`;
+  if (view === 'agenda' || view === 'minutes') h += meetingBar();
+  if (view === 'agenda') h += viewAgenda();
+  else if (view === 'minutes') h += viewMinutes();
+  else if (view === 'todo') h += viewTodo();
+  else if (view === 'search') h += viewSearch();
+  else if (view === 'members') h += viewMembers();
+  if (view === 'agenda') h += `<button class="btn pri fab" data-act="newAgenda">＋ 議題を出す</button>`;
+  $('#app').innerHTML = h;
+  const sq = $('#sq');
+  if (sq) { sq.oninput = () => { searchQ = sq.value; const p = sq.selectionStart; render(); const n = $('#sq'); n.focus(); n.setSelectionRange(p, p); }; }
+}
+
+function meetingBar() {
+  const list = [...D.meetings].sort((a, b) => mKey(b).localeCompare(mKey(a)));
+  const t = today();
+  const opts = list.map(m => `<option value="${esc(m.id)}" ${m.id === selMeeting ? 'selected' : ''}>${m.date >= t ? '● ' : ''}${esc(meetingLabel(m))}（${agendasOf(m.id).length}件）</option>`).join('');
+  const boxCount = agendasOf('').length;
+  return `<div class="mbar">
+    <select data-act="selMeeting">${opts}<option value="" ${selMeeting === '' ? 'selected' : ''}>📥 日程未定ボックス（${boxCount}件）</option></select>
+    ${isAdmin() ? `<button class="btn sm" data-act="newMeeting">＋ 会議を作成</button>${selMeeting ? `<button class="btn sm ghost" data-act="editMeeting">会議を編集</button>` : ''}` : ''}
+  </div>`;
+}
+
+function meetingHead(m, list) {
+  if (!m) {
+    return `<div class="mhead"><div><div class="mtitle">日程未定ボックス</div>
+      <div class="muted">「いつか話したいこと」「次回以降でよいこと」を入れておく場所です。会議が決まったら議題の編集で会議を選び直せます。</div></div></div>`;
+  }
+  const live = list.filter(a => a.status !== '取り下げ');
+  const total = live.reduce((s, a) => s + (Number(a.mins) || 0), 0);
+  const cap = Number(m.minutes) || 0;
+  const unread = live.filter(a => !readInfo(a).mine).length;
+  let dl = '';
+  if (m.deadline) {
+    const diff = pd(m.deadline) - new Date();
+    if (diff < 0) dl = `<span class="dl over">議題締切 ${fdt(m.deadline)}（締切済み）</span>`;
+    else {
+      const hrs = Math.floor(diff / 3600000);
+      const left = hrs >= 24 ? `${Math.floor(hrs / 24)}日${hrs % 24}時間` : `${hrs}時間${Math.floor(diff % 3600000 / 60000)}分`;
+      dl = `<span class="dl ${hrs < 24 ? 'soon' : ''}">議題締切 ${fdt(m.deadline)}（あと${left}）</span>`;
+    }
+  }
+  return `<div class="mhead">
+    <div><div class="mtitle">${esc(m.title || '会議')}<small>${fd(m.date, true)} ${esc(m.start || '')}${cap ? `〜（${cap}分）` : ''}</small></div>
+      ${dl}${m.memo ? `<div class="muted" style="margin-top:4px">${esc(m.memo)}</div>` : ''}</div>
+    <div><div class="stats">
+      <span>議題<b>${live.length}</b>件</span>
+      <span class="${cap && total > cap ? 'warn' : ''}">合計<b>${total}</b>分${cap ? ` / ${cap}分` : ''}</span>
+      <span class="${unread ? 'warn' : ''}">あなたの未確認<b>${unread}</b>件</span>
+    </div>${cap ? `<div class="tbar ${total > cap ? 'over' : ''}"><i style="width:${Math.min(100, total / cap * 100)}%"></i></div>` : ''}</div>
+  </div>`;
+}
+
+/* ---------- 01 議題・事前確認 ---------- */
+function viewAgenda() {
+  const notice = D.meetings.length ? '' : `<div class="card" style="margin-bottom:12px;padding:10px 14px">まだ会議が登録されていません。${isAdmin() ? '「＋ 会議を作成」から次回の会議を登録してください。' : '管理者が会議を登録するまでは、出した議題は日程未定ボックスに入ります。'}</div>`;
+  return notice + viewAgendaBody();
+}
+function viewAgendaBody() {
+  const m = meetingById(selMeeting);
+  const all = agendasOf(selMeeting);
+  let list = all;
+  if (filter === 'unread') list = all.filter(a => !readInfo(a).mine && a.status !== '取り下げ');
+  if (filter === 'mine') list = all.filter(a => a.proposer === me.name);
+  const cnt = k => k === 'unread' ? all.filter(a => !readInfo(a).mine && a.status !== '取り下げ').length : k === 'mine' ? all.filter(a => a.proposer === me.name).length : all.length;
+  let h = meetingHead(m, all);
+  h += `<div class="tools">
+    ${[['all', 'すべて'], ['unread', '未確認'], ['mine', '自分の議題']].map(f => `<button class="chip ${filter === f[0] ? 'on' : ''}" data-act="filter" data-f="${f[0]}">${f[1]} ${cnt(f[0])}</button>`).join('')}
+    <span class="sp"></span>
+    ${m ? `<button class="btn sm ghost" data-act="copyText">テキストでコピー</button><button class="btn sm ghost" data-act="print">印刷用アジェンダ</button>` : ''}
+  </div>`;
+  if (!list.length) {
+    h += `<div class="empty">${filter === 'unread' ? '未確認の議題はありません。準備OKです。' : 'まだ議題がありません。右下の「＋ 議題を出す」から入れてください。'}</div>`;
+  } else {
+    h += list.map(a => card(a, all.indexOf(a), all)).join('');
+  }
+  return h;
+}
+
+function card(a, idx, all) {
+  const ri = readInfo(a);
+  const cs = commentsOf(a.id);
+  const canEdit = a.proposer === me.name || isAdmin();
+  const m = meetingById(a.meetingId);
+  const late = m && m.deadline && a.created > m.deadline;
+  const ki = KINDS.indexOf(a.kind);
+  const own = a.proposer === me.name;
+  const readBtn = own ? `<span class="muted">自分の議題</span>`
+    : `<button class="btn sm ${ri.mine ? 'ok' : 'pri'}" data-act="read" data-id="${a.id}">${ri.mine ? '✓ 確認済み' : '確認した'}</button>`;
+  const rs = ri.targets.length
+    ? `<span class="readst ${ri.notYet.length ? '' : 'all'}">確認 ${ri.done.length}/${ri.targets.length}${ri.notYet.length ? `<small>未確認：${esc(ri.notYet.join('・'))}</small>` : ' 全員確認済み'}</span>` : '';
+  return `<article class="ag ${a.status === '取り下げ' ? 'dim' : ''} ${!ri.mine && a.status !== '取り下げ' ? 'unread' : ''}" id="ag-${a.id}">
+    <div class="ag-h">
+      <div class="no">${idx + 1}</div>
+      <div class="ag-t">
+        <div class="tags">
+          ${a.kind ? `<span class="k${ki < 0 ? 0 : ki}">${esc(a.kind)}</span>` : ''}
+          ${a.priority ? `<span class="p-${esc(a.priority)}">優先度 ${esc(a.priority)}</span>` : ''}
+          ${a.mins ? `<span class="mins">${esc(a.mins)}分</span>` : ''}
+          ${late ? '<span class="late">締切後に追加</span>' : ''}
+          ${a.status && a.status !== '提出' ? `<span class="st st-${esc(a.status)}">${esc(a.status)}</span>` : ''}
+        </div>
+        <h3>${esc(a.title)}</h3>
+        <div class="meta">提案：${esc(a.proposer)}　${fdt(a.created)}${a.updated && a.updated !== a.created ? `（更新 ${fdt(a.updated)}）` : ''}</div>
+      </div>
+      ${isAdmin() && all.length > 1 ? `<div class="ord"><button class="btn sm ghost" data-act="up" data-id="${a.id}" title="上へ">▲</button><button class="btn sm ghost" data-act="down" data-id="${a.id}" title="下へ">▼</button></div>` : ''}
+    </div>
+    ${a.goal ? `<div class="goal"><b>この議題で決めたいこと・聞きたいこと</b>${esc(a.goal)}</div>` : ''}
+    ${a.detail ? `<div class="detail">${esc(a.detail)}</div>` : ''}
+    ${a.url ? `<div class="links">資料：${links(a.url)}</div>` : ''}
+    ${a.result ? `<div class="result"><b>結果・決定事項${a.owner ? `（担当：${esc(a.owner)}${a.due ? '／期限 ' + fd(a.due) : ''}）` : ''}</b>${esc(a.result)}</div>` : ''}
+    <div class="ag-f">
+      ${readBtn}${rs}
+      <button class="btn sm ghost" data-act="cm" data-id="${a.id}">コメント ${cs.length}</button>
+      <span class="sp"></span>
+      ${canEdit ? `<button class="btn sm ghost" data-act="editAgenda" data-id="${a.id}">編集</button>` : ''}
+    </div>
+    ${openCm.has(a.id) ? `<div class="cms">
+      ${cs.map(c => `<div class="cm"><span class="who">${esc(c.name)}</span>${esc(c.body)}<span class="at">${fdt(c.at)}</span>${c.name === me.name || isAdmin() ? `<button class="x" data-act="delCm" data-id="${c.id}">削除</button>` : ''}</div>`).join('') || '<div class="muted">事前の質問・意見があれば書いておくと、会議がスムーズです。</div>'}
+      <div class="cmin"><textarea id="cmi-${a.id}" placeholder="質問・意見・補足"></textarea><button class="btn sm pri" data-act="addCm" data-id="${a.id}">送信</button></div>
+    </div>` : ''}
+  </article>`;
+}
+
+/* ---------- 02 議事録・結果 ---------- */
+function viewMinutes() {
+  const m = meetingById(selMeeting);
+  if (!m) return `<div class="empty">議事録は会議ごとに記録します。上で会議を選んでください。</div>`;
+  const list = agendasOf(selMeeting);
+  const names = activeNames();
+  let h = meetingHead(m, list);
+  const carry = list.filter(a => a.status === '持ち越し').length;
+  const t = today();
+  const targets = D.meetings.filter(x => x.id !== m.id && mKey(x) > mKey(m)).sort((a, b) => mKey(a).localeCompare(mKey(b)));
+  h += `<div class="tools">
+    <span class="muted">${isAdmin() ? '会議中・会議後に結果を入力します。担当と期限を入れると「03 宿題」に載ります。' : '結果は管理者(進行役)が入力します。'}</span>
+    <span class="sp"></span>
+    ${isAdmin() && list.length ? `<button class="btn sm pri" data-act="bulkOpen">議事録を一括貼り付け</button>` : ''}
+    <button class="btn sm ghost" data-act="copyMinutes">議事録をテキストでコピー</button>
+  </div>`;
+  if (isAdmin() && carry) {
+    h += `<div class="card" style="margin-bottom:12px;padding:12px 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <span>「持ち越し」が <b>${carry}</b> 件あります。</span>
+      <select id="carryTo" style="width:auto">${targets.map(x => `<option value="${esc(x.id)}">${esc(meetingLabel(x))}</option>`).join('')}<option value="">日程未定ボックス</option></select>
+      <button class="btn sm pri" data-act="carry">まとめて移す</button>
+    </div>`;
+  }
+  if (!list.length) return h + `<div class="empty">この会議には議題がありません。</div>`;
+  h += `<datalist id="mlist">${names.map(n => `<option value="${esc(n)}">`).join('')}</datalist>`;
+  h += list.map((a, i) => isAdmin() ? `<div class="mrow">
+      <h4>${i + 1}. ${esc(a.title)} <span class="muted">（${esc(a.proposer)}${a.mins ? '・' + esc(a.mins) + '分' : ''}）</span></h4>
+      ${a.goal ? `<div class="hint" style="margin:0 0 8px">決めたいこと：${esc(a.goal)}</div>` : ''}
+      <div class="grid">
+        <label>状態<select id="rs-${a.id}">${STATUSES.map(s => `<option ${a.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
+        <label>担当（複数は「、」区切り）<input id="ro-${a.id}" list="mlist" value="${esc(a.owner)}"></label>
+        <label>期限<input type="date" id="rd-${a.id}" value="${esc(a.due)}"></label>
+      </div>
+      <label style="margin-top:8px">結果・決定事項<textarea id="rr-${a.id}">${esc(a.result)}</textarea></label>
+      <div style="text-align:right"><button class="btn sm pri" data-act="saveRes" data-id="${a.id}">保存</button></div>
+    </div>` : `<div class="mrow">
+      <h4>${i + 1}. ${esc(a.title)} ${a.status !== '提出' ? `<span class="tags" style="display:inline-flex"><span class="st st-${esc(a.status)}">${esc(a.status)}</span></span>` : ''}</h4>
+      ${a.result ? `<div class="detail">${esc(a.result)}</div>` : '<div class="muted">（未記入）</div>'}
+      ${a.owner ? `<div class="meta" style="margin-top:6px">担当：${esc(a.owner)}${a.due ? '　期限：' + fd(a.due, true) : ''}${a.done ? '　✓ 完了' : ''}</div>` : ''}
+    </div>`).join('');
+  return h;
+}
+
+/* ---------- 03 宿題 ---------- */
+const splitNames = s => String(s || '').split(/[、,・\s]+/).filter(Boolean);
+function viewTodo() {
+  let list = D.agendas.filter(a => a.owner);
+  if (todoFilter === 'mine') list = list.filter(a => splitNames(a.owner).includes(me.name));
+  const open = list.filter(a => !a.done).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999'));
+  const done = list.filter(a => a.done).sort((a, b) => b.updated.localeCompare(a.updated)).slice(0, 30);
+  const t = today();
+  const row = a => {
+    const m = meetingById(a.meetingId);
+    const can = isAdmin() || a.proposer === me.name || splitNames(a.owner).includes(me.name);
+    return `<tr class="${a.done ? 'done' : a.due && a.due < t ? 'over' : ''}">
+      <td>${can ? `<button class="btn sm ${a.done ? 'ok' : ''}" data-act="done" data-id="${a.id}">${a.done ? '✓ 完了' : '完了にする'}</button>` : (a.done ? '✓' : '')}</td>
+      <td><div class="ttl"><b>${esc(a.title)}</b></div>${a.result ? `<div class="muted" style="white-space:pre-wrap">${esc(a.result)}</div>` : ''}</td>
+      <td>${esc(a.owner)}</td>
+      <td class="due">${a.due ? fd(a.due, true) : '—'}${!a.done && a.due && a.due < t ? '<br>期限切れ' : ''}</td>
+      <td class="muted">${m ? esc(fd(m.date, true)) : ''}</td></tr>`;
+  };
+  return `<div class="tools">
+    ${[['mine', '自分の担当'], ['all', '全員分']].map(f => `<button class="chip ${todoFilter === f[0] ? 'on' : ''}" data-act="todoF" data-f="${f[0]}">${f[1]}</button>`).join('')}
+    <span class="muted" style="margin-left:8px">議事録で「担当」を入れた項目が自動で載ります。次の会議の冒頭で確認しましょう。</span>
+  </div>
+  <h2><span class="num">01</span>未完了（${open.length}件）</h2>
+  ${open.length ? `<div class="wrap"><table class="tb"><tr><th style="width:110px"></th><th>内容</th><th>担当</th><th>期限</th><th>会議</th></tr>${open.map(row).join('')}</table></div>` : '<div class="empty">未完了の宿題はありません。</div>'}
+  <h2 style="margin-top:24px"><span class="num">02</span>完了（最近30件）</h2>
+  ${done.length ? `<div class="wrap"><table class="tb"><tr><th style="width:110px"></th><th>内容</th><th>担当</th><th>期限</th><th>会議</th></tr>${done.map(row).join('')}</table></div>` : '<div class="empty">まだありません。</div>'}`;
+}
+
+/* ---------- 04 過去の議題 ---------- */
+function viewSearch() {
+  const q = searchQ.trim().toLowerCase();
+  let list = [...D.agendas];
+  if (q) list = list.filter(a => [a.title, a.detail, a.goal, a.result, a.proposer, a.owner, a.kind].join(' ').toLowerCase().includes(q));
+  list.sort((a, b) => {
+    const ma = meetingById(a.meetingId), mb = meetingById(b.meetingId);
+    return ((mb && mb.date) || '9999').localeCompare((ma && ma.date) || '9999') || b.created.localeCompare(a.created);
+  });
+  return `<label style="max-width:460px">キーワード（タイトル・内容・結果・提案者・担当）<input id="sq" value="${esc(searchQ)}" placeholder="例：見学会、残業、ANDPAD"></label>
+  <p class="muted">${list.length}件　行をクリックすると、その会議の議題を開きます。</p>
+  ${list.length ? `<div class="wrap"><table class="tb"><tr><th>会議</th><th>議題</th><th>提案</th><th>状態</th><th>結果</th></tr>
+  ${list.slice(0, 200).map(a => { const m = meetingById(a.meetingId); return `<tr class="hit" data-act="jump" data-id="${a.id}">
+    <td style="white-space:nowrap">${m ? fd(m.date, true) : '未定'}</td><td><b>${esc(a.title)}</b></td><td>${esc(a.proposer)}</td><td>${esc(a.status)}</td>
+    <td class="muted" style="white-space:pre-wrap">${esc((a.result || '').slice(0, 120))}</td></tr>`; }).join('')}</table></div>` : '<div class="empty">該当する議題はありません。</div>'}`;
+}
+
+/* ---------- 05 メンバー ---------- */
+function viewMembers() {
+  const rows = D.members.map((m, i) => `<tr>
+    <td><input id="mn-${i}" value="${esc(m.name)}"></td>
+    <td><select id="mr-${i}"><option ${m.role !== '管理者' ? 'selected' : ''}>一般</option><option ${m.role === '管理者' ? 'selected' : ''}>管理者</option></select></td>
+    <td><select id="ma-${i}"><option ${m.active !== '無効' ? 'selected' : ''}>有効</option><option ${m.active === '無効' ? 'selected' : ''}>無効</option></select></td>
+    <td><input id="mp-${i}" inputmode="numeric" placeholder="変更時のみ入力"></td>
+    <td><button class="btn sm pri" data-act="saveMem" data-i="${i}">保存</button></td></tr>`).join('');
+  return `<h2><span class="num">01</span>メンバー一覧</h2>
+  <p class="muted">ここに登録した人だけが見られます。退職・異動した人は「無効」にすると、すぐに見られなくなります（過去の記録は残ります）。<br>「管理者」は会議の作成・議題の並べ替え・議事録の入力・メンバー管理ができます。</p>
+  <div class="wrap"><table class="tb"><tr><th>名前（ログインに使用）</th><th>権限</th><th>状態</th><th>PIN（数字4〜8桁）</th><th></th></tr>${rows}
+  <tr><td><input id="mn-new" placeholder="新しいメンバー"></td>
+    <td><select id="mr-new"><option>一般</option><option>管理者</option></select></td><td>有効</td>
+    <td><input id="mp-new" inputmode="numeric" placeholder="初期PIN"></td>
+    <td><button class="btn sm" data-act="addMem">追加</button></td></tr></table></div>`;
+}
+
+/* ---------- モーダル ---------- */
+function openModal(html) { $('#mbox').innerHTML = html; $('#modal').classList.remove('hidden'); }
+function closeModal() { $('#modal').classList.add('hidden'); $('#mbox').innerHTML = ''; }
+
+function agendaForm(a) {
+  a = a || {};
+  const t = today();
+  const ms = [...D.meetings].filter(m => m.date >= t || m.id === a.meetingId).sort((x, y) => mKey(x).localeCompare(mKey(y)));
+  const cur = a.id ? (a.meetingId || '') : (selMeeting && meetingById(selMeeting) && meetingById(selMeeting).date >= t ? selMeeting : (ms[0] ? ms[0].id : ''));
+  const minsOpts = ['5', '10', '15', '20', '30', '45', '60'];
+  if (a.mins && !minsOpts.includes(String(a.mins))) minsOpts.push(String(a.mins));
+  openModal(`<h2><span class="num">${a.id ? '✎' : '＋'}</span>${a.id ? '議題を編集' : '議題を出す'}</h2>
+    <label>どの会議で話す？<select id="f-meeting">${ms.map(m => `<option value="${esc(m.id)}" ${m.id === cur ? 'selected' : ''}>${esc(meetingLabel(m))}${m.deadline ? `（締切 ${fdt(m.deadline)}）` : ''}</option>`).join('')}<option value="" ${cur === '' ? 'selected' : ''}>日程未定ボックス（次回以降でよい）</option></select></label>
+    <label>タイトル <span class="req">*</span><input id="f-title" value="${esc(a.title)}" maxlength="80" placeholder="例：見学会の受付体制について"></label>
+    <label>区分<div class="radios">${KINDS.map((k, i) => `<label><input type="radio" name="f-kind" value="${k}" ${(a.kind || '相談') === k ? 'checked' : ''}>${k}</label>`).join('')}</div></label>
+    <label>この議題で決めたいこと・聞きたいこと<textarea id="f-goal" style="min-height:52px" placeholder="例：12月の受付担当を決めたい／A案とB案どちらにするか">${esc(a.goal)}</textarea></label>
+    <p class="hint">ゴールが書いてあると、会議が「話して終わり」になりません。</p>
+    <label>内容・背景<textarea id="f-detail" placeholder="現状・困っていること・案など。事前に読んでおいてほしいこと">${esc(a.detail)}</textarea></label>
+    <div class="row2">
+      <label>所要時間の目安<select id="f-mins">${minsOpts.map(v => `<option value="${v}" ${String(a.mins || '10') === v ? 'selected' : ''}>${v}分</option>`).join('')}</select></label>
+      <label>優先度<select id="f-pri">${PRI.map(p => `<option ${(a.priority || '中') === p ? 'selected' : ''}>${p}</option>`).join('')}</select></label>
+    </div>
+    <label>資料のURL（Googleドライブ等・複数は改行）<textarea id="f-url" style="min-height:40px" placeholder="https://…">${esc(a.url)}</textarea></label>
+    ${isAdmin() ? `<label>提案者<select id="f-prop">${activeNames().concat(a.proposer && !activeNames().includes(a.proposer) ? [a.proposer] : []).map(n => `<option ${(a.proposer || me.name) === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>` : ''}
+    <p class="err" id="f-err"></p>
+    <div class="mfoot">
+      ${a.id ? `<button class="btn danger left" data-act="delAgenda" data-id="${a.id}">削除</button>` : ''}
+      ${a.id && isAdmin() && a.status !== '取り下げ' ? `<button class="btn ghost" data-act="withdraw" data-id="${a.id}">取り下げ</button>` : ''}
+      <button class="btn ghost" data-act="close">キャンセル</button>
+      <button class="btn pri" data-act="saveAgenda" data-id="${a.id || ''}">${a.id ? '保存' : '議題を出す'}</button>
+    </div>`);
+  $('#f-title').focus();
+}
+
+function meetingForm(m) {
+  const isNew = !m;
+  if (isNew) {
+    const last = [...D.meetings].sort((a, b) => mKey(b).localeCompare(mKey(a)))[0];
+    const base = last && pd(last.date) ? pd(last.date) : new Date();
+    let d = new Date(base); d.setDate(d.getDate() + 7);
+    while (ymd(d) < today()) d.setDate(d.getDate() + 7);
+    const dl = new Date(d); dl.setDate(dl.getDate() - 1);
+    m = { title: last ? last.title : '定例会議', date: ymd(d), start: last ? last.start : '10:00', minutes: last ? last.minutes : '60', deadline: ymd(dl) + 'T17:00', memo: last ? last.memo : '' };
+  }
+  openModal(`<h2><span class="num">${isNew ? '＋' : '✎'}</span>${isNew ? '会議を作成' : '会議を編集'}</h2>
+    ${isNew ? '<p class="hint" style="margin:0 0 10px">前回の会議の1週間後で入力済みです。必要に応じて変更してください。</p>' : ''}
+    <label>会議名<input id="m-title" value="${esc(m.title)}" placeholder="例：営業会議、全体会議"></label>
+    <div class="row2">
+      <label>日付 <span class="req">*</span><input type="date" id="m-date" value="${esc(m.date)}"></label>
+      <label>開始時刻<input type="time" id="m-start" value="${esc(m.start)}"></label>
+    </div>
+    <div class="row2">
+      <label>会議時間（分）<input type="number" id="m-min" min="0" step="5" value="${esc(m.minutes)}"></label>
+      <label>議題の締切<input type="datetime-local" id="m-dl" value="${esc(m.deadline)}"></label>
+    </div>
+    <label>メモ（場所・参加者・Zoom URLなど）<input id="m-memo" value="${esc(m.memo)}"></label>
+    <div class="mfoot">
+      ${!isNew ? `<button class="btn danger left" data-act="delMeeting" data-id="${m.id}">会議を削除</button>` : ''}
+      <button class="btn ghost" data-act="close">キャンセル</button>
+      <button class="btn pri" data-act="saveMeeting" data-id="${isNew ? '' : m.id}">保存</button>
+    </div>`);
+}
+
+function pinForm() {
+  openModal(`<h2><span class="num">🔑</span>PINを変更</h2>
+    <label>新しいPIN（数字4〜8桁）<input id="p-new" type="password" inputmode="numeric"></label>
+    <label>もう一度<input id="p-new2" type="password" inputmode="numeric"></label>
+    <p class="err" id="p-err"></p>
+    <div class="mfoot"><button class="btn ghost" data-act="close">キャンセル</button><button class="btn pri" data-act="savePin">変更する</button></div>`);
+  $('#p-new').focus();
+}
+
+/* ---------- テキスト・印刷 ---------- */
+function agendaText(m, list, withResult) {
+  const live = list.filter(a => a.status !== '取り下げ');
+  const total = live.reduce((s, a) => s + (Number(a.mins) || 0), 0);
+  let t = `【${m.title || '会議'}${withResult ? ' 議事録' : ' アジェンダ'}】\n${fd(m.date, true)} ${m.start || ''}${m.minutes ? `〜（${m.minutes}分）` : ''}\n`;
+  if (m.memo) t += `${m.memo}\n`;
+  t += '\n';
+  live.forEach((a, i) => {
+    t += `${i + 1}. ${a.kind ? `［${a.kind}］` : ''}${a.title}（${a.mins ? a.mins + '分／' : ''}${a.proposer}）\n`;
+    if (!withResult && a.goal) t += `　決めたいこと：${a.goal.replace(/\n/g, ' ')}\n`;
+    if (withResult) {
+      t += `　→ ${a.status !== '提出' ? '【' + a.status + '】' : ''}${(a.result || '（未記入）').replace(/\n/g, '\n　　')}\n`;
+      if (a.owner) t += `　担当：${a.owner}${a.due ? '／期限：' + fd(a.due) : ''}\n`;
+    }
+  });
+  if (!withResult) t += `\n合計 ${total}分（${live.length}件）\n`;
+  return t;
+}
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); }
+  catch (e) {
+    const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch (e2) {} ta.remove();
+  }
+  toast('コピーしました。LINEやメールに貼り付けできます');
+}
+/* ---------- 議事録の一括貼り付け ---------- */
+const liveAgendas = mid => agendasOf(mid).filter(a => a.status !== '取り下げ');
+function bulkPrompt(m) {
+  const list = liveAgendas(m.id);
+  let t = `次の会議の記録(文字起こし・メモ)から、議題ごとの結果を整理してください。\n\n`;
+  t += `■会議：${m.title || '会議'} ${fd(m.date, true)} ${m.start || ''}\n■メンバー：${activeNames().join('、')}\n\n■議題\n`;
+  list.forEach((a, i) => {
+    t += `[${i + 1}] ${a.title}（提案：${a.proposer}）\n`;
+    if (a.goal) t += `　決めたいこと：${a.goal.replace(/\n/g, ' ')}\n`;
+  });
+  t += `\n■出力ルール\n・下の形式だけを、議題の番号順にすべて出力してください（前置き・まとめは不要）。\n`;
+  t += `・状態は「決定／持ち越し／保留／取り下げ」のどれか1つ。話し合われなかった議題は「持ち越し」。\n`;
+  t += `・結果は決まったこと・次にやることを簡潔に。記録にないことは書かない。\n`;
+  t += `・担当はメンバーの名前をそのまま使い、複数は「、」区切り。いなければ「なし」。\n`;
+  t += `・期限は YYYY-MM-DD。決まっていなければ「なし」。\n\n`;
+  t += `■形式\n[1]\n状態：決定\n結果：〇〇\n担当：〇〇\n期限：${m.date || 'YYYY-MM-DD'}\n\n[2]\n…\n\n■会議の記録\n（ここに文字起こしやメモを貼り付け）\n`;
+  return t;
+}
+function normDate(v, base) {
+  v = String(v || '').trim();
+  if (!v || /^(なし|未定|-|ー|―)$/.test(v)) return '';
+  let m = v.match(/(\d{4})[\/\-年.](\d{1,2})[\/\-月.](\d{1,2})/);
+  if (m) return `${m[1]}-${pad(m[2])}-${pad(m[3])}`;
+  m = v.match(/(\d{1,2})[\/月](\d{1,2})/);
+  if (m) {
+    const b = pd(base) || new Date();
+    let y = b.getFullYear();
+    if (+m[1] < b.getMonth() + 1 - 1) y++;
+    return `${y}-${pad(m[1])}-${pad(m[2])}`;
+  }
+  return null;
+}
+function normStatus(v) {
+  v = String(v || '').replace(/[【】\[\]「」\s]/g, '');
+  if (!v) return null;
+  if (/取り?下げ/.test(v)) return '取り下げ';
+  if (/持ち?越/.test(v) || /次回/.test(v)) return '持ち越し';
+  if (/保留|検討/.test(v)) return '保留';
+  if (/決定|決まっ|承認|完了/.test(v)) return '決定';
+  return null;
+}
+function parseBulk(text, m) {
+  const list = liveAgendas(m.id);
+  const out = [];
+  const parts = String(text || '').replace(/\r/g, '').replace(/［/g, '[').replace(/］/g, ']').split(/^[ \t]*\[\s*(\d+)\s*\][^\n]*$/m);
+  for (let i = 1; i < parts.length; i += 2) {
+    const n = +parts[i], body = parts[i + 1] || '', a = list[n - 1];
+    if (!a) continue;
+    const f = {}; let cur = null;
+    body.split('\n').forEach(line => {
+      const mm = line.match(/^\s*[・\-\*]?\s*(状態|結果|担当|期限)\s*[：:]\s*(.*)$/);
+      if (mm) { cur = mm[1]; f[cur] = mm[2]; }
+      else if (cur === '結果' && line.trim()) f[cur] += '\n' + line.trim();
+    });
+    const r = { id: a.id, n, title: a.title, warn: [] };
+    if ('状態' in f) { const st = normStatus(f['状態']); if (st) r.status = st; else r.warn.push('状態が読めません'); }
+    if ('結果' in f) r.result = f['結果'].trim();
+    if ('担当' in f) { const o = f['担当'].trim(); r.owner = /^(なし|未定|-|ー|―)$/.test(o) ? '' : o.replace(/[,，・\/\s]+/g, '、'); }
+    if ('期限' in f) { const d = normDate(f['期限'], m.date); if (d === null) r.warn.push('期限が読めません'); else r.due = d; }
+    if (!('status' in r) && !('result' in r) && !('owner' in r) && !('due' in r)) continue;
+    const names = activeNames();
+    (r.owner ? r.owner.split('、') : []).forEach(n2 => { if (!names.includes(n2)) r.warn.push(`「${n2}」はメンバーにいません`); });
+    out.push(r);
+  }
+  return out;
+}
+let bulkRows = [];
+function bulkForm() {
+  const m = meetingById(selMeeting);
+  openModal(`<h2><span class="num">⇣</span>議事録を一括貼り付け</h2>
+    <p class="hint" style="margin:0 0 10px">① 「依頼文をコピー」→ Claude に貼り、続けて会議の文字起こしやメモを貼って送信<br>② Claude の返答をそのまま下に貼り付け →「読み取る」→ 内容を確認して「反映する」</p>
+    <button class="btn sm" data-act="bulkPrompt">① 依頼文をコピー</button>
+    <label style="margin-top:12px">② Claude の返答を貼り付け<textarea id="bk-text" style="min-height:160px" placeholder="[1]&#10;状態：決定&#10;結果：…&#10;担当：…&#10;期限：…"></textarea></label>
+    <div style="text-align:right"><button class="btn sm dark" data-act="bulkParse">読み取る</button></div>
+    <div id="bk-prev"></div>
+    <div class="mfoot"><button class="btn ghost" data-act="close">閉じる</button><button class="btn pri hidden" id="bk-go" data-act="bulkApply">反映する</button></div>`);
+}
+function bulkPreview() {
+  const m = meetingById(selMeeting);
+  bulkRows = parseBulk($('#bk-text').value, m);
+  const total = liveAgendas(m.id).length;
+  if (!bulkRows.length) {
+    $('#bk-prev').innerHTML = `<p class="err">読み取れる項目がありません。「[1]」「状態：」などの形式になっているか確認してください。</p>`;
+    $('#bk-go').classList.add('hidden'); return;
+  }
+  const v = (r, k) => k in r ? esc(r[k] || '（空にする）') : '<span class="muted">（変更なし）</span>';
+  $('#bk-prev').innerHTML = `<p class="muted">${bulkRows.length} / ${total} 件を読み取りました。反映しない行はチェックを外してください。${bulkRows.length < total ? '<br>読み取れなかった議題は今の内容のままです。' : ''}</p>
+    <div class="wrap"><table class="tb"><tr><th></th><th>議題</th><th>状態</th><th>結果</th><th>担当</th><th>期限</th></tr>
+    ${bulkRows.map((r, i) => `<tr><td><input type="checkbox" class="bk-on" data-i="${i}" checked style="width:auto"></td>
+      <td>${r.n}. ${esc(r.title)}${r.warn.length ? `<div class="err">${esc(r.warn.join(' / '))}</div>` : ''}</td>
+      <td style="white-space:nowrap">${v(r, 'status')}</td><td style="white-space:pre-wrap">${v(r, 'result')}</td><td>${v(r, 'owner')}</td><td style="white-space:nowrap">${'due' in r ? (r.due ? fd(r.due, true) : '（空にする）') : '<span class="muted">（変更なし）</span>'}</td></tr>`).join('')}
+    </table></div>`;
+  $('#bk-go').classList.remove('hidden');
+}
+async function bulkApply() {
+  const on = [...document.querySelectorAll('.bk-on')].filter(c => c.checked).map(c => bulkRows[+c.dataset.i]);
+  if (!on.length) { toast('反映する行がありません', true); return; }
+  const go = $('#bk-go');
+  let ok = 0;
+  for (const r of on) {
+    go.textContent = `反映中… ${ok + 1}/${on.length}`;
+    const data = { id: r.id };
+    ['status', 'result', 'owner', 'due'].forEach(k => { if (k in r) data[k] = r[k]; });
+    try { if (await api('saveResult', data)) ok++; }
+    catch (e) { toast(`${r.n}番で止まりました：${e.message}`, true); break; }
+  }
+  closeModal(); render();
+  if (ok === on.length) toast(`${ok}件の議事録を反映しました`);
+}
+
+function printAgenda() {
+  const m = meetingById(selMeeting); if (!m) return;
+  const list = agendasOf(selMeeting).filter(a => a.status !== '取り下げ');
+  const total = list.reduce((s, a) => s + (Number(a.mins) || 0), 0);
+  $('#print').innerHTML = `<h1>${esc(m.title || '会議')} アジェンダ</h1>
+    <div class="pm">${fd(m.date, true)} ${esc(m.start || '')}${m.minutes ? `〜（${esc(m.minutes)}分）` : ''}　${esc(m.memo || '')}　／　議題 ${list.length}件・合計 ${total}分</div>
+    <table><tr><th style="width:5%">No</th><th style="width:35%">議題</th><th style="width:10%">提案</th><th style="width:7%">時間</th><th>メモ・決定事項</th></tr>
+    ${list.map((a, i) => `<tr><td>${i + 1}</td><td><b>${esc(a.title)}</b>${a.kind ? `<br><small>［${esc(a.kind)}］</small>` : ''}${a.goal ? `<br><small>決めたいこと：${esc(a.goal)}</small>` : ''}</td><td>${esc(a.proposer)}</td><td>${esc(a.mins)}分</td><td class="memo"></td></tr>`).join('')}
+    </table>`;
+  window.print();
+}
+
+/* ---------- 操作 ---------- */
+document.addEventListener('click', async e => {
+  if (e.target.id === 'modal') { closeModal(); return; }
+  const el = e.target.closest('[data-act]');
+  if (!el || el.tagName === 'SELECT') return;
+  const act = el.dataset.act, id = el.dataset.id;
+  const ag = id ? D && D.agendas.find(a => a.id === id) : null;
+  switch (act) {
+    case 'logout': logout(); break;
+    case 'reload': run('load', null, '最新の状態にしました'); break;
+    case 'pin': pinForm(); break;
+    case 'close': closeModal(); break;
+    case 'view': view = el.dataset.v; render(); window.scrollTo(0, 0); break;
+    case 'filter': filter = el.dataset.f; render(); break;
+    case 'todoF': todoFilter = el.dataset.f; render(); break;
+    case 'newAgenda': agendaForm(); break;
+    case 'editAgenda': agendaForm(ag); break;
+    case 'newMeeting': meetingForm(); break;
+    case 'editMeeting': meetingForm(meetingById(selMeeting)); break;
+    case 'copyText': copyText(agendaText(meetingById(selMeeting), agendasOf(selMeeting), false)); break;
+    case 'copyMinutes': copyText(agendaText(meetingById(selMeeting), agendasOf(selMeeting), true)); break;
+    case 'print': printAgenda(); break;
+    case 'read': run('toggleRead', { id }); break;
+    case 'cm': openCm.has(id) ? openCm.delete(id) : openCm.add(id); render(); { const t = $('#cmi-' + id); if (t) t.focus(); } break;
+    case 'addCm': {
+      const body = $('#cmi-' + id).value.trim();
+      if (!body) { toast('コメントを入力してください', true); return; }
+      run('addComment', { agendaId: id, body });
+      break;
+    }
+    case 'delCm': if (confirm('このコメントを削除しますか？')) run('deleteComment', { id }); break;
+    case 'up': case 'down': {
+      const list = agendasOf(selMeeting).map(a => a.id);
+      const i = list.indexOf(id), j = act === 'up' ? i - 1 : i + 1;
+      if (j < 0 || j >= list.length) return;
+      [list[i], list[j]] = [list[j], list[i]];
+      run('reorder', { ids: list });
+      break;
+    }
+    case 'saveAgenda': {
+      const title = $('#f-title').value.trim();
+      if (!title) { $('#f-err').textContent = 'タイトルを入力してください'; return; }
+      const k = document.querySelector('input[name="f-kind"]:checked');
+      const data = { id: id || '', meetingId: $('#f-meeting').value, title, kind: k ? k.value : '', goal: $('#f-goal').value.trim(), detail: $('#f-detail').value.trim(), mins: $('#f-mins').value, priority: $('#f-pri').value, url: $('#f-url').value.trim() };
+      if ($('#f-prop')) data.proposer = $('#f-prop').value;
+      if (!id) delete data.id;
+      if (await run('saveAgenda', data, id ? '保存しました' : '議題を出しました')) {
+        closeModal();
+        if (selMeeting !== data.meetingId && view === 'agenda') { selMeeting = data.meetingId; filter = 'all'; render(); }
+      }
+      break;
+    }
+    case 'withdraw':
+      if (await run('saveAgenda', { id, title: ag.title, status: '取り下げ' }, '取り下げにしました')) closeModal();
+      break;
+    case 'delAgenda':
+      if (!confirm('この議題を削除しますか？（コメント・確認状況も消えます）')) return;
+      if (await run('deleteAgenda', { id }, '削除しました')) closeModal();
+      break;
+    case 'saveMeeting': {
+      const date = $('#m-date').value;
+      if (!date) { toast('日付を入力してください', true); return; }
+      const data = { id, date, start: $('#m-start').value, minutes: $('#m-min').value, title: $('#m-title').value.trim() || '会議', deadline: $('#m-dl').value, memo: $('#m-memo').value.trim() };
+      const before = new Set(D.meetings.map(m => m.id));
+      if (await run('saveMeeting', data, '会議を保存しました')) {
+        closeModal();
+        if (!id) { const nm = D.meetings.find(m => !before.has(m.id)); if (nm) { selMeeting = nm.id; render(); } }
+      }
+      break;
+    }
+    case 'delMeeting': {
+      const n = agendasOf(id).length;
+      if (!confirm(`この会議を削除しますか？${n ? `\n議題${n}件は「日程未定ボックス」に移ります。` : ''}`)) return;
+      if (await run('deleteMeeting', { id }, '会議を削除しました')) { closeModal(); selMeeting = null; render(); }
+      break;
+    }
+    case 'saveRes':
+      run('saveResult', { id, status: $('#rs-' + id).value, owner: $('#ro-' + id).value.trim(), due: $('#rd-' + id).value, result: $('#rr-' + id).value.trim() }, '保存しました');
+      break;
+    case 'bulkOpen': bulkForm(); break;
+    case 'bulkPrompt': copyText(bulkPrompt(meetingById(selMeeting))); break;
+    case 'bulkParse': bulkPreview(); break;
+    case 'bulkApply': bulkApply(); break;
+    case 'carry': {
+      const to = $('#carryTo').value;
+      run('carryOver', { fromId: selMeeting, toId: to }, '持ち越しの議題を移しました');
+      break;
+    }
+    case 'done': run('toggleDone', { id }); break;
+    case 'jump': {
+      selMeeting = ag.meetingId || ''; view = 'agenda'; filter = 'all'; render();
+      const c = $('#ag-' + id); if (c) c.scrollIntoView({ block: 'center' });
+      break;
+    }
+    case 'savePin': {
+      const a = $('#p-new').value.trim(), b = $('#p-new2').value.trim();
+      if (!/^\d{4,8}$/.test(a)) { $('#p-err').textContent = '数字4〜8桁で入力してください'; return; }
+      if (a !== b) { $('#p-err').textContent = '2回の入力が一致しません'; return; }
+      if (await run('changePin', { newPin: a }, 'PINを変更しました')) {
+        auth.pin = a; if (LS.get('gb_auth')) LS.set('gb_auth', JSON.stringify(auth)); closeModal();
+      }
+      break;
+    }
+    case 'saveMem': {
+      const i = el.dataset.i, m = D.members[i];
+      const newName = $('#mn-' + i).value.trim();
+      const data = { origName: m.name, name: newName, role: $('#mr-' + i).value, active: $('#ma-' + i).value, pin: $('#mp-' + i).value.trim() };
+      if (await run('saveMember', data, 'メンバーを保存しました') && m.name === auth.name && newName !== auth.name) {
+        auth.name = newName; if (LS.get('gb_auth')) LS.set('gb_auth', JSON.stringify(auth));
+      }
+      break;
+    }
+    case 'addMem':
+      run('saveMember', { name: $('#mn-new').value.trim(), role: $('#mr-new').value, active: '有効', pin: $('#mp-new').value.trim() }, 'メンバーを追加しました');
+      break;
+  }
+});
+document.addEventListener('change', e => {
+  if (e.target.dataset && e.target.dataset.act === 'selMeeting') { selMeeting = e.target.value; filter = 'all'; render(); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').classList.contains('hidden')) closeModal(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && me && Date.now() - lastLoad > 60000 && $('#modal').classList.contains('hidden')) {
+    api('load').then(r => { if (r) render(); }).catch(() => {});
+  }
+});
+
+/* ---------- 起動 ---------- */
+(async () => {
+  if (API && auth && auth.name && auth.pin) {
+    $('#app').innerHTML = '<div class="empty">読み込み中…</div>';
+    try { const r = await api('load'); if (r) { render(); return; } } catch (e) { me = null; renderLogin(e.message); return; }
+  }
+  renderLogin();
+})();
+</script>
+</body>
+</html>
