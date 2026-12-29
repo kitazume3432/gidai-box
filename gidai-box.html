@@ -447,7 +447,7 @@ function viewMinutes() {
   h += `<div class="tools">
     <span class="muted">${isAdmin() ? '会議中・会議後に結果を入力します。担当と期限を入れると「03 宿題」に載ります。' : '結果は管理者(進行役)が入力します。'}</span>
     <span class="sp"></span>
-    ${isAdmin() && list.length ? `<button class="btn sm pri" data-act="bulkOpen">議事録を一括貼り付け</button>` : ''}
+    ${isAdmin() ? `<button class="btn sm pri" data-act="bulkOpen">議事録を一括貼り付け</button>` : ''}
     <button class="btn sm ghost" data-act="copyMinutes">議事録をテキストでコピー</button>
   </div>`;
   if (isAdmin() && carry) {
@@ -639,20 +639,28 @@ async function copyText(t) {
 }
 /* ---------- 議事録の一括貼り付け ---------- */
 const liveAgendas = mid => agendasOf(mid).filter(a => a.status !== '取り下げ');
+const nextMeetingOf = m => D.meetings.filter(x => x.id !== m.id && mKey(x) > mKey(m)).sort((a, b) => mKey(a).localeCompare(mKey(b)))[0] || null;
 function bulkPrompt(m) {
   const list = liveAgendas(m.id);
+  const nx = nextMeetingOf(m);
   let t = `次の会議の記録(文字起こし・メモ)から、議題ごとの結果を整理してください。\n\n`;
-  t += `■会議：${m.title || '会議'} ${fd(m.date, true)} ${m.start || ''}\n■メンバー：${activeNames().join('、')}\n\n■議題\n`;
-  list.forEach((a, i) => {
+  t += `■会議：${m.title || '会議'} ${fd(m.date, true)} ${m.start || ''}\n■メンバー：${activeNames().join('、')}\n\n■事前に出ていた議題\n`;
+  if (list.length) list.forEach((a, i) => {
     t += `[${i + 1}] ${a.title}（提案：${a.proposer}）\n`;
     if (a.goal) t += `　決めたいこと：${a.goal.replace(/\n/g, ' ')}\n`;
   });
-  t += `\n■出力ルール\n・下の形式だけを、議題の番号順にすべて出力してください（前置き・まとめは不要）。\n`;
-  t += `・状態は「決定／持ち越し／保留／取り下げ」のどれか1つ。話し合われなかった議題は「持ち越し」。\n`;
-  t += `・結果は決まったこと・次にやることを簡潔に。記録にないことは書かない。\n`;
+  else t += `（なし）\n`;
+  t += `\n■出力ルール\n・前置き・まとめは不要。下の形式のブロックだけを出力してください。\n`;
+  if (list.length) t += `・事前の議題は、番号順にすべて出力。話し合われなかった議題は状態を「持ち越し」。\n`;
+  t += `・事前の議題にない話題で、話し合った・決まったことは［追加］ブロックにする（1話題1ブロック。雑談や聞き取れない部分は入れない）。\n`;
+  t += `・次の会議${nx ? `（${fd(nx.date, true)}）` : ''}で話す・確認すると決まったことは［次回］ブロックにする。\n`;
+  t += `・状態は「決定／持ち越し／保留／取り下げ」のどれか1つ。区分は「報告・共有／相談／決めたい」のどれか1つ。\n`;
+  t += `・結果は決まったこと・次にやることを簡潔に（複数行可）。記録にないことは書かない。\n`;
   t += `・担当はメンバーの名前をそのまま使い、複数は「、」区切り。いなければ「なし」。\n`;
-  t += `・期限は YYYY-MM-DD。決まっていなければ「なし」。\n\n`;
-  t += `■形式\n[1]\n状態：決定\n結果：〇〇\n担当：〇〇\n期限：${m.date || 'YYYY-MM-DD'}\n\n[2]\n…\n\n■会議の記録\n（ここに文字起こしやメモを貼り付け）\n`;
+  t += `・期限は YYYY-MM-DD。決まっていなければ「なし」。\n\n■形式\n`;
+  if (list.length) t += `[1]\n状態：決定\n結果：〇〇\n担当：〇〇\n期限：${m.date || 'YYYY-MM-DD'}\n\n`;
+  t += `[追加]\nタイトル：〇〇について\n区分：相談\n状態：決定\n結果：〇〇\n担当：〇〇\n期限：なし\n\n`;
+  t += `[次回]\nタイトル：〇〇の確認\n区分：決めたい\n決めたいこと：〇〇\n担当：〇〇\n\n■会議の記録\n（ここに文字起こしやメモを貼り付け）\n`;
   return t;
 }
 function normDate(v, base) {
@@ -678,26 +686,43 @@ function normStatus(v) {
   if (/決定|決まっ|承認|完了/.test(v)) return '決定';
   return null;
 }
+function normKind(v) {
+  v = String(v || '');
+  if (/報告|共有/.test(v)) return '報告・共有';
+  if (/決め/.test(v)) return '決めたい';
+  return '相談';
+}
+const isNone = v => /^(なし|未定|-|ー|―)?$/.test(String(v || '').trim());
 function parseBulk(text, m) {
   const list = liveAgendas(m.id);
   const out = [];
-  const parts = String(text || '').replace(/\r/g, '').replace(/［/g, '[').replace(/］/g, ']').split(/^[ \t]*\[\s*(\d+)\s*\][^\n]*$/m);
+  const parts = String(text || '').replace(/\r/g, '').replace(/［/g, '[').replace(/］/g, ']')
+    .split(/^[ \t#*]*\[\s*(\d+|追加|次回)\s*\][^\n]*$/m);
+  const names = activeNames();
   for (let i = 1; i < parts.length; i += 2) {
-    const n = +parts[i], body = parts[i + 1] || '', a = list[n - 1];
-    if (!a) continue;
+    const key = parts[i], body = parts[i + 1] || '';
     const f = {}; let cur = null;
     body.split('\n').forEach(line => {
-      const mm = line.match(/^\s*[・\-\*]?\s*(状態|結果|担当|期限)\s*[：:]\s*(.*)$/);
+      const mm = line.match(/^\s*[・\-\*]?\s*\**(タイトル|区分|決めたいこと|状態|結果|担当|期限)\**\s*[：:]\s*(.*)$/);
       if (mm) { cur = mm[1]; f[cur] = mm[2]; }
-      else if (cur === '結果' && line.trim()) f[cur] += '\n' + line.trim();
+      else if ((cur === '結果' || cur === '決めたいこと') && line.trim()) f[cur] += '\n' + line.trim().replace(/^[・\-]\s*/, '・');
     });
-    const r = { id: a.id, n, title: a.title, warn: [] };
-    if ('状態' in f) { const st = normStatus(f['状態']); if (st) r.status = st; else r.warn.push('状態が読めません'); }
+    let r;
+    if (/^\d+$/.test(key)) {
+      const a = list[+key - 1];
+      if (!a) continue;
+      r = { type: 'upd', id: a.id, n: +key, title: a.title, warn: [] };
+    } else {
+      const title = (f['タイトル'] || '').trim();
+      if (!title) continue;
+      r = { type: key === '追加' ? 'add' : 'next', title: title.slice(0, 80), kind: normKind(f['区分']), goal: (f['決めたいこと'] || '').trim(), warn: [] };
+    }
+    if (r.type !== 'next' && '状態' in f) { const st = normStatus(f['状態']); if (st) r.status = st; else r.warn.push('状態が読めません'); }
     if ('結果' in f) r.result = f['結果'].trim();
-    if ('担当' in f) { const o = f['担当'].trim(); r.owner = /^(なし|未定|-|ー|―)$/.test(o) ? '' : o.replace(/[,，・\/\s]+/g, '、'); }
+    if ('担当' in f) { const o = f['担当'].trim(); r.owner = isNone(o) ? '' : o.replace(/[,，・\/\s]+/g, '、').replace(/さん/g, ''); }
+    if (r.type === 'next' && !r.owner) delete r.owner;
     if ('期限' in f) { const d = normDate(f['期限'], m.date); if (d === null) r.warn.push('期限が読めません'); else r.due = d; }
-    if (!('status' in r) && !('result' in r) && !('owner' in r) && !('due' in r)) continue;
-    const names = activeNames();
+    if (r.type === 'upd' && !('status' in r) && !('result' in r) && !('owner' in r) && !('due' in r)) continue;
     (r.owner ? r.owner.split('、') : []).forEach(n2 => { if (!names.includes(n2)) r.warn.push(`「${n2}」はメンバーにいません`); });
     out.push(r);
   }
@@ -706,10 +731,11 @@ function parseBulk(text, m) {
 let bulkRows = [];
 function bulkForm() {
   const m = meetingById(selMeeting);
+  const nx = nextMeetingOf(m);
   openModal(`<h2><span class="num">⇣</span>議事録を一括貼り付け</h2>
-    <p class="hint" style="margin:0 0 10px">① 「依頼文をコピー」→ Claude に貼り、続けて会議の文字起こしやメモを貼って送信<br>② Claude の返答をそのまま下に貼り付け →「読み取る」→ 内容を確認して「反映する」</p>
+    <p class="hint" style="margin:0 0 10px">① 「依頼文をコピー」→ Claude に貼り、続けて会議の文字起こしやメモを貼って送信<br>② Claude の返答をそのまま下に貼り付け →「読み取る」→ 内容を確認して「反映する」<br>事前に出ていない話題は［追加］としてこの会議に、次回に回す話は［次回］として${nx ? esc(meetingLabel(nx)) : '日程未定ボックス'}に議題が作られます。</p>
     <button class="btn sm" data-act="bulkPrompt">① 依頼文をコピー</button>
-    <label style="margin-top:12px">② Claude の返答を貼り付け<textarea id="bk-text" style="min-height:160px" placeholder="[1]&#10;状態：決定&#10;結果：…&#10;担当：…&#10;期限：…"></textarea></label>
+    <label style="margin-top:12px">② Claude の返答を貼り付け<textarea id="bk-text" style="min-height:160px" placeholder="[1]&#10;状態：決定&#10;結果：…&#10;担当：…&#10;期限：…&#10;&#10;[追加]&#10;タイトル：…"></textarea></label>
     <div style="text-align:right"><button class="btn sm dark" data-act="bulkParse">読み取る</button></div>
     <div id="bk-prev"></div>
     <div class="mfoot"><button class="btn ghost" data-act="close">閉じる</button><button class="btn pri hidden" id="bk-go" data-act="bulkApply">反映する</button></div>`);
@@ -719,32 +745,48 @@ function bulkPreview() {
   bulkRows = parseBulk($('#bk-text').value, m);
   const total = liveAgendas(m.id).length;
   if (!bulkRows.length) {
-    $('#bk-prev').innerHTML = `<p class="err">読み取れる項目がありません。「[1]」「状態：」などの形式になっているか確認してください。</p>`;
+    $('#bk-prev').innerHTML = `<p class="err">読み取れる項目がありません。「[1]」「[追加]」「状態：」などの形式になっているか確認してください。</p>`;
     $('#bk-go').classList.add('hidden'); return;
   }
+  const nx = nextMeetingOf(m);
+  const upd = bulkRows.filter(r => r.type === 'upd').length, add = bulkRows.filter(r => r.type === 'add').length, nxt = bulkRows.filter(r => r.type === 'next').length;
   const v = (r, k) => k in r ? esc(r[k] || '（空にする）') : '<span class="muted">（変更なし）</span>';
-  $('#bk-prev').innerHTML = `<p class="muted">${bulkRows.length} / ${total} 件を読み取りました。反映しない行はチェックを外してください。${bulkRows.length < total ? '<br>読み取れなかった議題は今の内容のままです。' : ''}</p>
+  const head = r => r.type === 'upd' ? `${r.n}. ${esc(r.title)}` : `<b>${r.type === 'add' ? '＋追加' : '→次回'}</b> ${esc(r.title)}<div class="muted">［${esc(r.kind)}］${r.goal ? '決めたいこと：' + esc(r.goal) : ''}</div>`;
+  $('#bk-prev').innerHTML = `<p class="muted">事前の議題 ${upd} / ${total} 件、追加 ${add} 件、次回へ ${nxt} 件を読み取りました。反映しない行はチェックを外してください。${total && upd < total ? '<br>読み取れなかった事前の議題は今の内容のままです。' : ''}${nxt ? `<br>次回分の行き先：${nx ? esc(meetingLabel(nx)) : '日程未定ボックス'}` : ''}</p>
     <div class="wrap"><table class="tb"><tr><th></th><th>議題</th><th>状態</th><th>結果</th><th>担当</th><th>期限</th></tr>
     ${bulkRows.map((r, i) => `<tr><td><input type="checkbox" class="bk-on" data-i="${i}" checked style="width:auto"></td>
-      <td>${r.n}. ${esc(r.title)}${r.warn.length ? `<div class="err">${esc(r.warn.join(' / '))}</div>` : ''}</td>
-      <td style="white-space:nowrap">${v(r, 'status')}</td><td style="white-space:pre-wrap">${v(r, 'result')}</td><td>${v(r, 'owner')}</td><td style="white-space:nowrap">${'due' in r ? (r.due ? fd(r.due, true) : '（空にする）') : '<span class="muted">（変更なし）</span>'}</td></tr>`).join('')}
+      <td>${head(r)}${r.warn.length ? `<div class="err">${esc(r.warn.join(' / '))}</div>` : ''}</td>
+      <td style="white-space:nowrap">${r.type === 'next' ? '提出' : v(r, 'status')}</td><td style="white-space:pre-wrap">${v(r, 'result')}</td><td>${v(r, 'owner')}</td><td style="white-space:nowrap">${'due' in r ? (r.due ? fd(r.due, true) : '（空にする）') : '<span class="muted">（変更なし）</span>'}</td></tr>`).join('')}
     </table></div>`;
   $('#bk-go').classList.remove('hidden');
 }
 async function bulkApply() {
   const on = [...document.querySelectorAll('.bk-on')].filter(c => c.checked).map(c => bulkRows[+c.dataset.i]);
   if (!on.length) { toast('反映する行がありません', true); return; }
+  const m = meetingById(selMeeting);
+  const nx = nextMeetingOf(m);
   const go = $('#bk-go');
   let ok = 0;
   for (const r of on) {
     go.textContent = `反映中… ${ok + 1}/${on.length}`;
-    const data = { id: r.id };
-    ['status', 'result', 'owner', 'due'].forEach(k => { if (k in r) data[k] = r[k]; });
-    try { if (await api('saveResult', data)) ok++; }
-    catch (e) { toast(`${r.n}番で止まりました：${e.message}`, true); break; }
+    try {
+      let id = r.id;
+      if (r.type !== 'upd') {
+        const before = new Set(D.agendas.map(a => a.id));
+        const nd = { meetingId: r.type === 'add' ? m.id : (nx ? nx.id : ''), title: r.title, kind: r.kind, goal: r.goal || '', detail: r.type === 'next' ? `${fd(m.date, true)}の会議から` : '', mins: '10', priority: '中', url: '' };
+        if (!await api('saveAgenda', nd)) throw new Error('議題を作れませんでした');
+        const made = D.agendas.find(a => !before.has(a.id) && a.title === r.title) || D.agendas.find(a => !before.has(a.id));
+        if (!made) throw new Error('作った議題が見つかりません');
+        id = made.id;
+      }
+      const data = { id };
+      ['status', 'result', 'owner', 'due'].forEach(k => { if (k in r) data[k] = r[k]; });
+      if (Object.keys(data).length > 1 && !await api('saveResult', data)) throw new Error('結果を保存できませんでした');
+      ok++;
+    } catch (e) { toast(`「${r.title}」で止まりました：${e.message}`, true); break; }
   }
   closeModal(); render();
-  if (ok === on.length) toast(`${ok}件の議事録を反映しました`);
+  if (ok === on.length) toast(`${ok}件を反映しました`);
 }
 
 function printAgenda() {
