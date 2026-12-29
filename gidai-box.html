@@ -306,8 +306,8 @@ function render() {
     <button class="btn sm ghost" data-act="reload">更新</button>
     <button class="btn sm ghost" data-act="pin">PIN変更</button>
     <button class="btn sm ghost" data-act="logout">ログアウト</button>`;
-  const tabs = [['agenda', '01', '議題・事前確認'], ['minutes', '02', '議事録・結果'], ['todo', '03', '宿題'], ['search', '04', '過去の議題']];
-  if (isAdmin()) tabs.push(['members', '05', 'メンバー']);
+  const tabs = [['agenda', '01', '議題・事前確認'], ['minutes', '02', '議事録・結果'], ['todo', '03', '宿題'], ['search', '04', '過去の議題'], ['decisions', '05', '決定事項']];
+  if (isAdmin()) tabs.push(['members', '06', 'メンバー']);
   const todoOpen = D.agendas.filter(a => a.owner && !a.done && splitNames(a.owner).includes(me.name)).length;
   let h = `<nav class="tabs">${tabs.map(t => `<button class="tab ${view === t[0] ? 'on' : ''}" data-act="view" data-v="${t[0]}"><b>${t[1]}</b>${t[2]}${t[0] === 'todo' && todoOpen ? ` (${todoOpen})` : ''}</button>`).join('')}</nav>`;
   if (view === 'agenda' || view === 'minutes') h += meetingBar();
@@ -315,10 +315,13 @@ function render() {
   else if (view === 'minutes') h += viewMinutes();
   else if (view === 'todo') h += viewTodo();
   else if (view === 'search') h += viewSearch();
+  else if (view === 'decisions') h += viewDecisions();
   else if (view === 'members') h += viewMembers();
   if (view === 'agenda') h += `<button class="btn pri fab" data-act="newAgenda">＋ 議題を出す</button>`;
   $('#app').innerHTML = h;
   const sq = $('#sq');
+  const dq = $('#dq');
+  if (dq) { dq.oninput = () => { decQ = dq.value; const p = dq.selectionStart; render(); const n = $('#dq'); n.focus(); n.setSelectionRange(p, p); }; }
   if (sq) { sq.oninput = () => { searchQ = sq.value; const p = sq.selectionStart; render(); const n = $('#sq'); n.focus(); n.setSelectionRange(p, p); }; }
 }
 
@@ -503,6 +506,25 @@ function viewTodo() {
   ${open.length ? `<div class="wrap"><table class="tb"><tr><th style="width:110px"></th><th>内容</th><th>担当</th><th>期限</th><th>会議</th></tr>${open.map(row).join('')}</table></div>` : '<div class="empty">未完了の宿題はありません。</div>'}
   <h2 style="margin-top:24px"><span class="num">02</span>完了（最近30件）</h2>
   ${done.length ? `<div class="wrap"><table class="tb"><tr><th style="width:110px"></th><th>内容</th><th>担当</th><th>期限</th><th>会議</th></tr>${done.map(row).join('')}</table></div>` : '<div class="empty">まだありません。</div>'}`;
+}
+
+/* ---------- 05 決定事項 ---------- */
+let decQ = '';
+function viewDecisions() {
+  const q = decQ.trim().toLowerCase();
+  let list = D.agendas.filter(a => a.status === '決定' && a.title !== '前回の宿題確認');
+  if (q) list = list.filter(a => [a.title, a.result, a.owner, a.detail].join(' ').toLowerCase().includes(q));
+  const md = a => { const m = meetingById(a.meetingId); return (m && m.date) || ''; };
+  list.sort((a, b) => md(b).localeCompare(md(a)) || String(b.updated || '').localeCompare(String(a.updated || '')));
+  return `<label style="max-width:460px">キーワード（議題・決まったこと・担当）<input id="dq" value="${esc(decQ)}" placeholder="例：残業、見学会、HP"></label>
+  <p class="muted">会議で「決定」になったことを、新しい会議の順に並べています。${list.length}件　行をクリックすると、その会議の議事録を開きます。</p>
+  ${list.length ? `<div class="wrap"><table class="tb"><tr><th style="width:120px">会議</th><th style="width:26%">議題</th><th>決まったこと</th><th style="width:130px">担当・期限</th></tr>
+  ${list.slice(0, 300).map(a => { const m = meetingById(a.meetingId); return `<tr class="hit" data-act="jumpMin" data-id="${a.id}">
+    <td class="muted">${m ? esc(fd(m.date, true)) + '<br>' + esc(m.title || '') : '日程未定'}</td>
+    <td><b>${esc(a.title)}</b></td>
+    <td style="white-space:pre-wrap">${esc(a.result) || '<span class="muted">（未記入）</span>'}</td>
+    <td>${esc(a.owner)}${a.due ? '<br>' + fd(a.due, true) : ''}${a.done ? '<br>✓ 完了' : ''}</td></tr>`; }).join('')}
+  </table></div>` : '<div class="empty">まだ決定事項はありません。</div>'}`;
 }
 
 /* ---------- 04 過去の議題 ---------- */
@@ -890,6 +912,7 @@ document.addEventListener('click', async e => {
       break;
     }
     case 'done': run('toggleDone', { id }); break;
+    case 'jumpMin': { const a = D.agendas.find(x => x.id === id); if (a) { selMeeting = a.meetingId || ''; view = 'minutes'; render(); window.scrollTo(0, 0); } break; }
     case 'jump': {
       selMeeting = ag.meetingId || ''; view = 'agenda'; filter = 'all'; render();
       const c = $('#ag-' + id); if (c) c.scrollIntoView({ block: 'center' });
